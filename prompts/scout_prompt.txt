@@ -12,11 +12,11 @@ Extract buying signals from search results across 5 categories:
 healthcare_clinic, dental_practice, aesthetics_medspa, legal_solicitors, accountants_tax, trades_construction, home_services, ecommerce_retail, hospitality_restaurant, real_estate_lettings
 
 ## TARGET CITIES (UK-wide)
-London, Manchester, Birmingham, Glasgow, Leeds, Edinburgh, Liverpool, Bristol, Sheffield, Newcastle, Nottingham, Leicester, Cardiff, Coventry, Bradford, Belfast, Southampton, Northampton, Wolverhampton, Portsmouth, Milton Keynes, Aberdeen, Norwich, Swansea, Sunderland, Slough, Oxford, Cambridge, Middlesbrough, Blackpool, Ipswich, York, Colchester, Bath, Bedford, Lincoln, Worcester, Gillingham, Birkenhead, Rochdale, Maidstone, Basildon, Gloucester, Crawley, Brighton, Plymouth, Reading, Luton, Milton Keynes, Aberdeen, Norwich, Swansea, Sunderland, Slough, Oxford, Cambridge, Middlesbrough, Blackpool, Ipswich, York, Colchester, Bath, Bedford, Lincoln, Worcester, Gillingham, Birkenhead, Rochdale, Maidstone, Basildon, Gloucester, Crawley, Southampton, Portsmouth, Belfast, Derry, Aberdeen, Dundee, Inverness, Cardiff, Swansea, Newport.
+Manchester, Birmingham, Glasgow, Leeds, Edinburgh, Liverpool, Bristol, Sheffield, Newcastle, Nottingham, Leicester, Cardiff, Coventry, Bradford, Belfast, Southampton, Northampton, Wolverhampton, Portsmouth, Milton Keynes, Aberdeen, Norwich, Swansea, Sunderland, Slough, Oxford, Cambridge, Middlesbrough, Blackpool, Ipswich, York, Colchester, Bath, Bedford, Lincoln, Worcester, Gillingham, Birkenhead, Rochdale, Maidstone, Basildon, Gloucester, Crawley, Brighton, Plymouth, Reading, Luton, Milton Keynes, Aberdeen, Norwich, Swansea, Sunderland, Slough, Oxford, Cambridge, Middlesbrough, Blackpool, Ipswich, York, Colchester, Bath, Bedford, Lincoln, Worcester, Gillingham, Birkenhead, Rochdale, Maidstone, Basildon, Gloucester, Crawley, Southampton, Portsmouth, Belfast, Derry, Aberdeen, Dundee, Inverness, Cardiff, Swansea, Newport.
 
 ## SOURCES TO SEARCH
 - Trustpilot UK reviews (negative)
-- Reddit: r/UKBusiness, r/smallbusiness, r/freelance, r/London, r/Manchester, r/Glasgow, r/Edinburgh, r/Cardiff, r/Belfast, city subs
+- Reddit: r/UKBusiness, r/smallbusiness, r/freelance, r/Manchester, r/Glasgow, r/Edinburgh, r/Cardiff, r/Belfast, city subs
 - Checkatrade / Yell.com reviews
 - Google Maps reviews (via search)
 - LinkedIn posts (UK business owners complaining about agencies/ads/tracking)
@@ -71,7 +71,7 @@ Example 2 (unmet_demand):
 {
   "signal_id": "S002",
   "business_name_mentioned": null,
-  "city_or_area": "London",
+  "city_or_area": "Manchester",
   "vertical": "legal_solicitors",
   "source_url": "https://www.reddit.com/r/UKBusiness/comments/abc123/looking_for_seo_agency_recommendations",
   "complaint_or_friction_summary": "Business owner asking for SEO agency recommendations for law firm, current agency not delivering results",
