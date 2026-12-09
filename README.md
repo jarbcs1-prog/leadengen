@@ -1,6 +1,6 @@
-# Daily UK Lead Pipeline for Raw Ideas
+# Daily UK Lead Pipeline for SEO, GEO and other similar technical services
 
-Automated 4-stage lead generation pipeline targeting UK businesses for **Raw Ideas (rawideas.ro)** technical services.
+Automated 4-stage lead generation and enrichment pipeline targeting UK businesses for SEO, GEO and other technical services.
 
 ## Project Structure
 
