@@ -13,14 +13,16 @@ ollama:
     researcher: "qwen3.5:4b"
     profiler: "deepseek-r1:7b"
     coordinator: "qwen2.5:7b"
-  timeout_seconds: 120
+  timeout_seconds: 180
   temperature: 0.1  # low for structured output
 
 firecrawl:
   api_key: "${FIRECRAWL_API_KEY}"
   base_url: "https://api.firecrawl.dev/v1"
   timeout_seconds: 60
-  request_delay_seconds: 1.0
+  firecrawl_request_delay_seconds: 3.0
+  jina_request_delay_seconds: 10.0
+  direct_request_delay_seconds: 1.5
   max_concurrent: 1
   search_params:
     limit: 10
@@ -49,6 +51,10 @@ duckduckgo:
   base_url: "https://html.duckduckgo.com/html/"
   timeout_seconds: 30
   # No API key needed - HTML scraping fallback
+
+jina:
+  jina_api_key: "${JINA_API_KEY}"
+  timeout_seconds: 30
 
 # Google Maps Places API (for address resolution and place details)
 google_maps:
