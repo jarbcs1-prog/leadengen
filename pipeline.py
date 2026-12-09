@@ -43,7 +43,12 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 1: SCOUT
     print("\n" + ">>"*10 + " STAGE 1: SCOUT " + "<<"*10)
     scout = Scout(config)
-    scout_output = await scout.run()
+    try:
+        scout_output = await scout.run()
+    except Exception as e:
+        print(f"  [X] Stage 1 (Scout) failed: {e}")
+        print(f"  [!] Pipeline aborted after Scout stage")
+        return
     
     if not scout_output.get('signals'):
         print("[X] No signals found. Exiting.")
@@ -52,7 +57,12 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 2: RESEARCHER
     print("\n" + ">>"*10 + " STAGE 2: RESEARCHER " + "<<"*10)
     researcher = Researcher(config)
-    researcher_output = await researcher.run(scout_output)
+    try:
+        researcher_output = await researcher.run(scout_output)
+    except Exception as e:
+        print(f"  [X] Stage 2 (Researcher) failed: {e}")
+        print(f"  [!] Pipeline aborted after Researcher stage; Scout output preserved")
+        return
     
     if not researcher_output.get('researched_leads'):
         print("[X] No leads researched. Exiting.")
@@ -61,7 +71,12 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 3: PROFILER
     print("\n" + ">>"*10 + " STAGE 3: PROFILER " + "<<"*10)
     profiler = Profiler(config)
-    profiler_output = await profiler.run(researcher_output)
+    try:
+        profiler_output = await profiler.run(researcher_output)
+    except Exception as e:
+        print(f"  [X] Stage 3 (Profiler) failed: {e}")
+        print(f"  [!] Pipeline aborted after Profiler stage; Scout + Researcher output preserved")
+        return
     
     if not profiler_output.get('profiled_leads'):
         print("[X] No leads profiled. Exiting.")
@@ -70,7 +85,12 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 4: COORDINATOR
     print("\n" + ">>"*10 + " STAGE 4: COORDINATOR " + "<<"*10)
     coordinator = Coordinator(config)
-    final_output = await coordinator.run(profiler_output)
+    try:
+        final_output = await coordinator.run(profiler_output)
+    except Exception as e:
+        print(f"  [X] Stage 4 (Coordinator) failed: {e}")
+        print(f"  [!] Pipeline aborted after Coordinator stage; Scout + Researcher + Profiler output preserved")
+        return
     
     print(f"\n{'='*60}")
     print(f"[OK] PIPELINE COMPLETE -- {run_date}")
