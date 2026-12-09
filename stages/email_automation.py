@@ -530,7 +530,7 @@ Raw Ideas
         
         # Send email
         try:
-            await self._send_smtp(
+            self._send_smtp(
                 to_email=variables['email'],
                 to_name=variables.get('name', ''),
                 subject=subject,
@@ -550,8 +550,8 @@ Raw Ideas
         
         return record
     
-    async def _send_smtp(self, to_email: str, to_name: str, subject: str, 
-                         html_body: str, text_body: str) -> None:
+    def _send_smtp(self, to_email: str, to_name: str, subject: str, 
+                     html_body: str, text_body: str) -> None:
         """Send email via SMTP."""
         msg = MIMEMultipart('alternative')
         msg['Subject'] = subject
@@ -568,10 +568,10 @@ Raw Ideas
         msg.attach(html_part)
         
         context = ssl.create_default_context()
-        async with smtplib.SMTP(self.smtp_host, self.smtp_port) as server:
-            await server.starttls(context=context)
-            await server.login(self.smtp_user, self.smtp_password)
-            await server.send_message(msg)
+        with smtplib.SMTP(self.smtp_host, self.smtp_port) as server:
+            server.starttls(context=context)
+            server.login(self.smtp_user, self.smtp_password)
+            server.send_message(msg)
     
     # ============================================================
     # SEQUENCE MANAGEMENT
