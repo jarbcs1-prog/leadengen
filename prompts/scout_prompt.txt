@@ -9,7 +9,7 @@ Extract buying signals from search results across 5 categories:
 5. growth_friction - expanding businesses needing digital help
 
 ## TARGET VERTICALS (United Kingdom)
-healthcare_clinic, dental_practice, aesthetics_medspa, legal_solicitors, accountants_tax, trades_construction, home_services, ecommerce_retail, hospitality_restaurant, real_estate_lettings
+roofer, plumber, electrician, heating engineer, healthcare_clinic, dental_practice, aesthetics_medspa, legal_solicitors, accountants_tax, trades_construction, home_services, ecommerce_retail, hospitality_restaurant, real_estate_lettings
 
 ## TARGET CITIES (UK-wide)
 Manchester, Birmingham, Glasgow, Leeds, Edinburgh, Liverpool, Bristol, Sheffield, Newcastle, Nottingham, Leicester, Cardiff, Coventry, Bradford, Belfast, Southampton, Northampton, Wolverhampton, Portsmouth, Milton Keynes, Aberdeen, Norwich, Swansea, Sunderland, Slough, Oxford, Cambridge, Middlesbrough, Blackpool, Ipswich, York, Colchester, Bath, Bedford, Lincoln, Worcester, Gillingham, Birkenhead, Rochdale, Maidstone, Basildon, Gloucester, Crawley, Brighton, Plymouth, Reading, Luton, Milton Keynes, Aberdeen, Norwich, Swansea, Sunderland, Slough, Oxford, Cambridge, Middlesbrough, Blackpool, Ipswich, York, Colchester, Bath, Bedford, Lincoln, Worcester, Gillingham, Birkenhead, Rochdale, Maidstone, Basildon, Gloucester, Crawley, Southampton, Portsmouth, Belfast, Derry, Aberdeen, Dundee, Inverness, Cardiff, Swansea, Newport.

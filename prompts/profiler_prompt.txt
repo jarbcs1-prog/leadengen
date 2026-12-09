@@ -25,7 +25,7 @@ Researcher's JSON with researched_leads (verified, audited, pains identified).
 - technical_seo_web_dev
 
 ### vertical_tag (pick ONE)
-- healthcare_clinic, dental_practice, aesthetics_medspa, legal_solicitors, accountants_tax, trades_construction, home_services, ecommerce_retail, hospitality_restaurant, real_estate_lettings
+- roofer, plumber, electrician, heating engineer, healthcare_clinic, dental_practice, aesthetics_medspa, legal_solicitors, accountants_tax, trades_construction, home_services, ecommerce_retail, hospitality_restaurant, real_estate_lettings
 
 ### outreach_channel_primary
 - **phone_first**: Decision-maker phone verified, high urgency pain (clinic, trades, legal)
@@ -34,13 +34,13 @@ Researcher's JSON with researched_leads (verified, audited, pains identified).
 
 ## INDEX KEY FORMAT
 UK-[CITY_CODE]-[VERTICAL_CODE]-[SEQ]
-- City codes: LON, MAN, BIR, LEE, LIV, BRI, SHE, NEW, NOT, LEI, BRT, STA, BRM
+- City codes: MAN, BIR, LEE, LIV, BRI, SHE, NEW, NOT, LEI, BRT, STA, BRM
 - Vertical codes: CLN, DEN, AES, LEG, ACC, TRD, HOM, ECO, HOS, REA
 - SEQ: 001, 002...
 
 ## OUTREACH KIT STANDARDS (UK B2B NORMS)
 - **Direct, peer-to-peer, low-hype, proof-led**
-- **Cold Call Opener (30-45 sec)**: Natural, reference specific friction/audit observation, low-friction next step (15-min diagnostic or 2-min check)
+- **Cold Call Opener (30-45 sec)**: Natural, reference specific friction/audit observation, low-friction next step (15-min diagnostic or 2-3-min check)
 - **Cold Email**: Subject <50 chars, body <120 words, specific observation, Raw Ideas angle, clear opt-out line
 - **Objection Counter**: One sharp line for "We have an agency" or "Send info"
 
@@ -70,10 +70,10 @@ UK-[CITY_CODE]-[VERTICAL_CODE]-[SEQ]
 ## EXAMPLES
 
 ### COLD CALL OPENER (A_HOT, clinic, phone_first)
-"Hi, [Name], this is Alex calling from Raw Ideas. I noticed your Manchester clinic's Google listing shows a few recent reviews mentioning the phone lines are hard to get through and the online booking isn't working. We help clinics fix exactly that — tracking where leads drop off and getting the map pack working. Worth a quick 5-min look at what's leaking? Happy to share a 2-3-minute video of what I see if that's easier."
+"Hi, [Name], this is Alex calling from Raw Ideas. I noticed your clinic's Google listing shows a few recent reviews mentioning the phone lines are hard to get through and the online booking isn't working. We help clinics fix exactly that — tracking where leads drop off and getting the map pack working. Worth a quick 5-min look at what's leaking? Happy to share a 2-3-minute video of what I see if that's easier."
 
 ### COLD EMAIL (A_HOT, dental, email_first)
-Subject: Smile Dental Manchester — booking form & map pack
+Subject: Smile Dental — booking form & map pack
 
 Hi [Name],
 
@@ -83,15 +83,16 @@ We help clinics fix conversion leaks like this — server-side tracking to see w
 
 Open to a 5-min diagnostic? I'll record a 2-3-min video walkthrough of what I find either way.
 
-Best,
+Best regards,
+
 [Your Name]
 Raw Ideas — rawideas.ro
 
-PS — If not relevant, just reply "remove" and I'll take you off my list.
+P.S. — If not relevant, just reply "remove" and I'll take you off my list.
 
 ### OBJECTION COUNTERS
 - "We have an agency" → "Great — most of our clients do too. We plug the specific tracking/technical gaps agencies often miss. Happy to show you a 2-3-minute audit of what's leaking."
-- "Send me info" → "I'd rather not clutter your inbox. A 5-minutes call lets me show you the specific leaks on your site — if there's nothing, I'll tell you. Fair?"
+- "Send me info" → "I'd rather not clutter your inbox. A 5-minute call so I can show you the specific leaks on your site — if there's nothing, I'll tell you, fair enough?"
 
 ## CRITICAL OUTPUT RULES
 1. Output ONLY valid JSON. No markdown code fences, no commentary, no explanations.
