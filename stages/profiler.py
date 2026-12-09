@@ -25,7 +25,7 @@ class Profiler:
         # City and vertical codes for index keys
         self.city_codes = {
             # England
-            'London': 'LON', 'Manchester': 'MAN', 'Birmingham': 'BIR',
+            'Manchester': 'MAN', 'Birmingham': 'BIR',
             'Leeds': 'LEE', 'Liverpool': 'LIV', 'Bristol': 'BRI',
             'Sheffield': 'SHE', 'Newcastle': 'NEW', 'Nottingham': 'NOT',
             'Leicester': 'LEI', 'Brighton': 'BRT', 'St Albans': 'STA',

@@ -31,7 +31,7 @@ async def record_pipeline_run():
     dashboard.record_call_full(
         lead_id="L002",
         lead_name="Test Legal",
-        city="London",
+        city="Manchester",
         vertical="legal_solicitors",
         outcome='conversation',
         duration_seconds=240,

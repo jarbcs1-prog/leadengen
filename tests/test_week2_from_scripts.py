@@ -253,7 +253,7 @@ async def test_metrics_dashboard():
     dashboard.record_call(
         outcome='conversation',
         duration_seconds=240,
-        city='London',
+        city='Manchester',
         vertical='legal_solicitors',
         contact_person='J.A. Davies',
         public_email='info@smithlegal.co.uk',

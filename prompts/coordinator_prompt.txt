@@ -43,7 +43,7 @@ Produce TWO artifacts:
 ## Top Priority Call Queue (Tier A)
 | # | Index Key | Company | City | Vertical | Contact | Top Pain | Opener |
 |---|-----------|---------|------|----------|---------|----------|--------|
-| 1 | UK-LON-CLN-001 | Smile Dental | London | dental_practice | Dr. J. Smith, 020 7xxx xxxx | Booking form 500 error, missing map pack | "Hi Dr. Smith..." |
+| 1 | UK-BIR-CLN-001 | Smile Dental | Birmingham | dental_practice | Dr. J. Smith, 0121 456 7890 | Booking form 500 error, missing map pack | "Hi Dr. Smith..." |
 
 ## Tier B Nurture Queue
 | # | Index Key | Company | City | Contact | Next Step |
