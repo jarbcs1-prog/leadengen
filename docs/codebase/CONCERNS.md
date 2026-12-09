@@ -11,11 +11,11 @@ Per the skill's gotcha rule, TODOs found inside `tests/` are treated as coverage
 
 | # | Concern | Severity | Evidence |
 |---|---------|----------|----------|
-| S1 | **Real API keys committed to `.env`** — Firecrawl, Companies House, SerpAPI, Brave Search, Google Maps, and TPS keys are present in plaintext in the committed `.env` file. | Critical | `.env` lines 2–31 (non-placeholder values); `.env.template` shows these should be placeholders |
+| S1 | **Real API keys committed to `.env`** — Firecrawl, Companies House, SerpAPI, Brave Search, Google Maps, and TPS keys are present in plaintext in `.env`. `.env` is now in `.gitignore` so it won't be committed going forward, but the file still exists on disk with real keys. | Critical | `.env` lines 2–31 (non-placeholder values); `.env` is gitignored but still present on disk |
 | S2 | SMTP credentials read from `email` config section that does not exist in `config.yaml`; hardcoded default `alex@rawideas.ro` sender | Medium | `email_automation.py` lines 88–93; `config.yaml` has no `email:` section |
 | S3 | TPS/CTPS and other API keys use Bearer auth transmitted over HTTPS — acceptable in transit, but key rotation/secret management is not addressed | Medium | `tps_ctps.py` `_check_api()`; no secret-manager integration found |
 
-**Recommendation:** Remove real keys from `.env`, keep only `.env.template` with placeholders, and add `.env` to `.gitignore`. `[ASK USER]` whether the committed `.env` should be purged from git history (repo has zero commits, so history rewriting is trivial at this point).
+**Recommendation:** Remove real keys from `.env`, keep only `.env.template` with placeholders. `.env` is already in `.gitignore` so it won't be committed going forward.
 
 ---
 
@@ -26,10 +26,10 @@ Per the skill's gotcha rule, TODOs found inside `tests/` are treated as coverage
 | B1 | `tps_ctps.py` `filter_leads()` calls `asyncio.run(self.check_bulk(phones))` inside a potentially async context — nested `asyncio.run` raises `RuntimeError` if an event loop is already running. | High | `tps_ctps.py` line 221 |
 | B2 | `metrics_dashboard.py` defines `record_call` **twice** (lines 105 and 411); the second definition shadows the first, so the simpler signature (without `contact_person`/`public_email`/...) is unreachable dead code. | Medium | `metrics_dashboard.py` lines 105–123 and 411–451 |
 | B3 | `metrics_dashboard.py` line 149: `if niche := vertical:` uses the walrus operator on the parameter `vertical` (walrus on a bare name is valid Python 3.8+, but it's an unusual/redundant pattern); `get_niche_performance` line 251 calls `min(self.daily_metrics.keys())` which will raise `ValueError` if the dict is empty (guarded only by the `if` at line 251, which is correct, but `date.fromisoformat(min(...))` on empty would crash). | Medium | `metrics_dashboard.py` lines 149, 251 |
-| B4 | `tests/test_week2_from_scripts.py` imports `from stages.call_script import ...` and `from stages.video_audit import ...`, but those modules live in `scripts/` — this test file is broken/imports non-existent paths. | Medium | `tests/test_week2_from_scripts.py` lines 16–17; `scripts/call_script.py` and `scripts/video_audit.py` exist instead |
-| B5 | `pipeline.py` `run_pipeline()` does not wrap stage `run()` calls in `try/except`, so an unhandled exception in one stage aborts the whole pipeline with no partial output saved. | Medium | `pipeline.py` lines 44–73 |
+| B4 | `tests/test_week2_from_scripts.py` — import paths were `stages.call_script` / `stages.video_audit` but modules live in `scripts/`. **FIXED** — imports now correctly use `scripts.call_script` and `scripts.video_audit`. | Resolved | `tests/test_week2_from_scripts.py` lines 16–17 fixed; `scripts/call_script.py` and `scripts/video_audit.py` exist |
+| B5 | `pipeline.py` `run_pipeline()` wraps each stage `run()` call in `try/except` so an unhandled exception in one stage aborts only that stage with a diagnostic message, preserving prior stage output. | Fixed | `pipeline.py` lines 44–93 |
 | B6 | `researcher.py` line 808 hardcodes `2026-12-08_scout.json` in its standalone `main()` — not parameterized, so standalone runs are date-fixed. | Low | `researcher.py` line 808 (also `profiler.py` line 435, `coordinator.py` line 356) |
-| B7 | `config.yaml` `address_resolver` section duplicates `cache_file` and other keys (lines 73 and 76 both set `cache_file`); `google_maps` duplicates `max_concurrent`/`min_request_interval`/`max_retries` (lines 60–68). Harmless (last wins) but confusing. | Low | `config.yaml` lines 70–76, 60–68 |
+| B7 | `config.yaml` `address_resolver` section previously had duplicate `cache_file` key. **Fixed** — duplicate removed, single `cache_file` key remains. | Resolved | `config.yaml` line 80 |
 
 ---
 
