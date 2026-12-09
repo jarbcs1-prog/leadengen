@@ -159,7 +159,7 @@ async def test_video_audit():
 
     # Add competitors
     for comp in competitors:
-        from stages.video_audit import CompetitorData
+        from scripts.video_audit import CompetitorData
         audit_data.top_competitors.append(CompetitorData(**comp))
 
     # Generate script
