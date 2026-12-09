@@ -328,7 +328,7 @@ class AddressResolver:
             try:
                 parsed = urllib.parse.urlparse(website)
                 website_domain = parsed.netloc.replace('www.', '')
-            except:
+            except Exception:
                 pass
         
         # Build formatted address
