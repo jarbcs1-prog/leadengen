@@ -80,7 +80,6 @@ address_resolver:
   cache_file: "address_resolver_cache.json"
   max_cache_entries: 1000
   min_confidence: 0.6
-  cache_file: "address_resolver_cache.json"
 
 logging:
   log_file: "pipeline.log"
