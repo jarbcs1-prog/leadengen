@@ -10,6 +10,7 @@ __pycache__/
 # Runtime artefacts (not source)
 outputs/
 leads/*/            # date-based lead export dirs
+leads/*.json        # processed_leads.json and other JSON artifacts
 search_cache.json
 pipeline.log
 address_resolver_cache.json
