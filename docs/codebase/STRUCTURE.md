@@ -39,8 +39,13 @@ F:\LeadEnGen\ (repository root)
 │   ├── address_resolver.py       # Google Maps Places address/company resolution
 │   ├── business_intelligence.py  # Pipeline performance analytics & reporting
 │   ├── competitor_analysis.py    # Competitor discovery + SEO audit per lead
+│   ├── company_house.py          # Companies House API client (entity resolution seam)
+│   ├── contact_extractor.py      # Contact info extraction from scraped text
 │   ├── coordinator.py            # Stage 4: QA, dedup, ranking, competitor analysis, brief
+│   ├── deduplicator.py           # Lead deduplication seam
 │   ├── email_automation.py       # SMTP email sequences & templates
+│   ├── http_client.py            # HTTP client seam with retry/backoff for Firecrawl
+│   ├── lead_registry.py          # Processed-leads registry seam
 │   ├── profiler.py               # Stage 3: Categorization & outreach kits
 │   ├── researcher.py             # Stage 2: Entity resolution & technical audit
 │   ├── sales_call_prep.py        # Pre-call research briefs
@@ -63,8 +68,14 @@ F:\LeadEnGen\ (repository root)
 │   └── video_audit_template.j2   # Video audit Jinja2 template
 │
 ├── tests\                        # Test scripts
-│   ├── test_week2.py             # Week 2 feature tests (from stages/)
-│   └── test_week2_from_scripts.py# Week 2 feature tests (from scripts/)
+│   ├── test_deduplicator.py        # Unit tests for Deduplicator module
+│   ├── test_company_house.py       # Unit tests for Companies House client
+│   ├── test_contact_extractor.py   # Unit tests for ContactExtractor module
+│   ├── test_config_loader.py       # Unit tests for config_loader module
+│   ├── test_http_client.py         # Unit tests for HttpClient seam
+│   ├── test_seo_audit.py           # Unit tests for SEOAuditor module
+│   ├── test_week2.py               # Week 2 feature tests (from stages/)
+│   └── test_week2_from_scripts.py  # Week 2 feature tests (from scripts/)
 │
 ├── schemas\                      # JSON schemas between stages
 │   ├── scout_schema.json
@@ -104,13 +115,14 @@ Each stage module also has its own `if __name__ == "__main__": asyncio.run(main(
 | Orchestration | `pipeline.py` |
 | Configuration loading | `config_loader.py`, `config.yaml`, `.env` / `.env.template` |
 | Stage 1 – Scout | `stages/scout.py`, `stages/search.py` |
-| Stage 2 – Researcher | `stages/researcher.py`, `stages/address_resolver.py`, `stages/tps_ctps.py` |
+| Stage 2 – Researcher | `stages/researcher.py`, `stages/address_resolver.py`, `stages/tps_ctps.py`, `stages/company_house.py`, `stages/contact_extractor.py`, `stages/lead_registry.py` |
 | Stage 3 – Profiler | `stages/profiler.py` |
 | Stage 4 – Coordinator | `stages/coordinator.py`, `stages/competitor_analysis.py`, `stages/seo_audit.py` |
+| Deep modules / seams | `stages/lead_registry.py`, `stages/deduplicator.py`, `stages/http_client.py` |
 | Schemas (stage contracts) | `schemas/scout_schema.json`, `schemas/researcher_schema.json`, `schemas/profiler_schema.json` |
 | LLM prompts | `prompts/scout_prompt.txt`, `researcher_prompt.txt`, `profiler_prompt.txt`, `coordinator_prompt.txt`, `brief_template.md` |
 | Sales/ops tooling | `scripts/` (call_script, video_audit, followup_workflow, metrics_dashboard, ab_testing) |
-| Tests | `tests/test_week2.py`, `tests/test_week2_from_scripts.py` |
+| Tests | `tests/test_week2.py`, `tests/test_week2_from_scripts.py`, `tests/test_deduplicator.py`, `tests/test_contact_extractor.py`, `tests/test_company_house.py`, `tests/test_http_client.py`, `tests/test_config_loader.py`, `tests/test_seo_audit.py` |
 | Runtime artifacts | `outputs/`, `leads/`, `pipeline.log`, `search_cache.json` |
 
 ---

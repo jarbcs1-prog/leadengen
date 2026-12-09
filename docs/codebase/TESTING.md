@@ -36,17 +36,22 @@ Both test files insert the repo root onto `sys.path` (`sys.path.insert(0, str(Pa
 
 | Area | Covered? | Evidence |
 |------|----------|----------|
-| Call script / objection handling | Yes | `test_call_script()` in both test files |
+| Call script / objection handling | Yes | `test_call_script()` in `test_week2.py` |
 | Video audit generator | Yes | `test_video_audit()` |
 | Follow-up workflow | Yes | `test_followup_workflow()` |
 | Metrics dashboard | Yes | `test_metrics_dashboard()` |
-| Scout stage | No | No test file exercises `stages/scout.py` |
-| Researcher stage | No | No test file exercises `stages/researcher.py` |
+| Scout stage | No | No dedicated test file |
+| Researcher stage | No | No test file exercises `stages/researcher.py` directly |
 | Profiler stage | No | No test file exercises `stages/profiler.py` |
 | Coordinator stage | No | No test file exercises `stages/coordinator.py` |
 | `pipeline.py` orchestrator | No | No test file exercises `pipeline.py` |
-| `config_loader.py` | No | No test file exercises `config_loader.py` |
+| `config_loader.py` | Yes | `tests/test_config_loader.py` — config loading, env substitution |
 | `export_leads.py` | No | No test file exercises `export_leads.py` |
+| `Deduplicator` (deep module) | Yes | `tests/test_deduplicator.py` — all dedup match paths |
+| `ContactExtractor` (deep module) | Yes | `tests/test_contact_extractor.py` — email/phone extraction |
+| `CompanyHouseClient` (deep module) | Yes | `tests/test_company_house.py` — CH API calls, auth header |
+| `HttpClient` (deep module) | Yes | `tests/test_http_client.py` — retry/backoff, 429 handling |
+| `SEOAuditor` (deep module) | Yes | `tests/test_seo_audit.py` — all 10 SEO checks, Firecrawl 429 fallback |
 
 The four pipeline stages (the core of the project) have **no test coverage**. Tests only cover Week 2 helper/sales tooling (call scripts, video audits, follow-up workflow, metrics dashboard).
 
