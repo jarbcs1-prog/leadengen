@@ -157,7 +157,7 @@ class Coordinator:
             except Exception:
                 print("    [!] No search provider available for competitor analysis")
             
-            ranked = ca.attach_competitors_to_leads(ranked, search_provider=search_provider)
+            ranked = await ca.attach_competitors_to_leads(ranked, search_provider=search_provider)
         except Exception as e:
             print(f"  [!] Competitor analysis skipped: {e}")
             for lead in ranked:

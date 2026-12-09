@@ -43,6 +43,8 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 1: SCOUT
     print("\n" + ">>"*10 + " STAGE 1: SCOUT " + "<<"*10)
     scout = Scout(config)
+    scout.output_dir = Path("outputs") / run_date
+    scout.output_dir.mkdir(exist_ok=True, parents=True)
     try:
         scout_output = await scout.run()
     except Exception as e:
@@ -57,6 +59,8 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 2: RESEARCHER
     print("\n" + ">>"*10 + " STAGE 2: RESEARCHER " + "<<"*10)
     researcher = Researcher(config)
+    researcher.output_dir = Path("outputs") / run_date
+    researcher.output_dir.mkdir(exist_ok=True, parents=True)
     try:
         researcher_output = await researcher.run(scout_output)
     except Exception as e:
@@ -71,6 +75,8 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 3: PROFILER
     print("\n" + ">>"*10 + " STAGE 3: PROFILER " + "<<"*10)
     profiler = Profiler(config)
+    profiler.output_dir = Path("outputs") / run_date
+    profiler.output_dir.mkdir(exist_ok=True, parents=True)
     try:
         profiler_output = await profiler.run(researcher_output)
     except Exception as e:
@@ -85,6 +91,8 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     # STAGE 4: COORDINATOR
     print("\n" + ">>"*10 + " STAGE 4: COORDINATOR " + "<<"*10)
     coordinator = Coordinator(config)
+    coordinator.output_dir = Path("outputs") / run_date
+    coordinator.output_dir.mkdir(exist_ok=True, parents=True)
     try:
         final_output = await coordinator.run(profiler_output)
     except Exception as e:
@@ -95,6 +103,10 @@ async def run_pipeline(config: dict, target_leads: int = 10, run_date: str = Non
     print(f"\n{'='*60}")
     print(f"[OK] PIPELINE COMPLETE -- {run_date}")
     print(f"{'='*60}")
+    
+    # Export leads to date-organized directories
+    from scripts.export_leads import export_all_dates
+    export_all_dates()
     
     return final_output
 

@@ -2,7 +2,7 @@
 # Reads secrets from .env file (copy .env.template to .env and fill in)
 
 pipeline:
-  target_leads: 100
+  target_leads: 20
   market: "United Kingdom"
   run_date: "2026-12-08"  # overridden by CLI arg or today's date
 
@@ -87,7 +87,7 @@ logging:
 
 cache_cleanup:
   enabled: true
-  interval_seconds: 3600  # 1 hour
+  interval_seconds: 3600    # 1 hour
   max_cache_entries: 1000
   cache_ttl_seconds: 86400  # 24 hours
 

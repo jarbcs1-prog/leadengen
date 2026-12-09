@@ -28,10 +28,10 @@ def export_daily_leads(run_date: str = None):
     date_dir.mkdir(parents=True, exist_ok=True)
     
     # Load archive (complete data)
-    archive_file = OUTPUTS_DIR / f"{run_date}_archive.json"
-    brief_file = OUTPUTS_DIR / f"{run_date}_brief.md"
-    profiler_file = OUTPUTS_DIR / f"{run_date}_profiler.json"
-    researcher_file = OUTPUTS_DIR / f"{run_date}_researcher.json"
+    archive_file = OUTPUTS_DIR / run_date / f"{run_date}_archive.json"
+    brief_file = OUTPUTS_DIR / run_date / f"{run_date}_brief.md"
+    profiler_file = OUTPUTS_DIR / run_date / f"{run_date}_profiler.json"
+    researcher_file = OUTPUTS_DIR / run_date / f"{run_date}_researcher.json"
     
     if not archive_file.exists():
         print(f"No archive found for {run_date}")
