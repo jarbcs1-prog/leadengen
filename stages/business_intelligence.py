@@ -121,7 +121,7 @@ class BusinessIntelligence:
         return {
             "leads_finalized": len(leads),
             "tier_distribution": {tier: sum(1 for l in leads if l.get("labels", {}).get("priority_tier") == tier) for tier in ["A_HOT_FAST_CLOSE", "B_WARM_NURTURE", "C_LOW_FIT_SKIP"]},
-            "deduplication_rate": f"{((len(leads) - len(leads)) / max(len(leads), 1) * 100):.1f}%" if leads else "0%"
+            "deduplication_rate": "N/A"  # pre-dedup input count not stored in archive
         }
     
     def _calculate_conversion_rate(self, scout_output: Dict, coordinator_output: Dict) -> float:
@@ -296,10 +296,10 @@ class BusinessIntelligence:
             current += timedelta(days=1)
         
         # Aggregate metrics
-        total_signals = sum(r.get("scout_output", {}).get("signals", []) and len(r["signals"]) for r in all_reports)
-        total_leads = sum(len(r.get("researched_leads", [])) for r in all_reports)
-        total_profiled = sum(len(r.get("profiled_leads", [])) for r in all_reports)
-        total_tier_a = sum(sum(1 for l in r.get("profiled_leads", []) if l.get("labels", {}).get("priority_tier") == "A_HOT_FAST_CLOSE") for r in all_reports)
+        total_signals = sum(r.get("summary", {}).get("signals_found", 0) for r in all_reports)
+        total_leads = sum(r.get("summary", {}).get("leads_verified", 0) for r in all_reports)
+        total_profiled = sum(len(r.get("action_queue", [])) for r in all_reports)
+        total_tier_a = sum(r.get("summary", {}).get("tier_a_count", 0) for r in all_reports)
         
         weekly_report = {
             "period": f"{start_date} to {end_date}",
