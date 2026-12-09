@@ -403,10 +403,6 @@ class Researcher:
         public_phone = "UNVERIFIED"
         
         if website:
-            scraped = await self.scrape_website(website)
-            markdown = scraped.get('markdown', '')
-            html = scraped.get('html', '')
-            
             # First, try contact pages (more reliable for contact info)
             print(f"    Checking contact pages for contact info...")
             contact_page = await self.scrape_contact_page(website)
