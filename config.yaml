@@ -43,6 +43,7 @@ brave:
   base_url: "https://api.search.brave.com/res/v1/web/search"
   timeout_seconds: 30
   free_tier_limit: 2000  # queries/month
+  cache_file: "stages/search_cache.json"  # permanent cache location inside stages/
 
 duckduckgo:
   base_url: "https://html.duckduckgo.com/html/"
