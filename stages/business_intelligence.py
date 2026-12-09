@@ -222,7 +222,11 @@ class BusinessIntelligence:
         # Coordinator recommendations
         coordinator = summary.get("coordinator", {})
         dedup_rate = coordinator.get("deduplication_rate", "0%")
-        if "85%" in dedup_rate or float(dedup_rate.replace("%", "")) > 30:
+        try:
+            dedup_value = float(dedup_rate.replace("%", "")) if "%" in dedup_rate else 0.0
+        except (ValueError, AttributeError):
+            dedup_value = 0.0
+        if "85%" in dedup_rate or dedup_value > 30:
             recommendations.append(f"High deduplication rate ({dedup_rate}). Review deduplication logic to avoid losing valid leads.")
         
         # Overall recommendations
