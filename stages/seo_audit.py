@@ -42,6 +42,26 @@ class SEOAuditor:
         """Log operational failures for later analysis."""
         logger.warning(f"SEO Audit Firecrawl failure: {url} — {error}")
 
+    async def _scrape_jina(self, url: str) -> Dict[str, Any]:
+        """Fallback scrape via Jina Reader API when Firecrawl is rate-limited."""
+        jina_config = self.config.get('jina', {})
+        api_key = jina_config.get('jina_api_key', '')
+        if not api_key or api_key == 'your_jina_api_key_here':
+            return {}
+
+        jina_url = f"https://r.jina.ai/{url}"
+        headers = {"Authorization": f"Bearer {api_key}"}
+
+        try:
+            resp = await self.http_client.get(jina_url, headers=headers)
+            if resp.status_code == 200:
+                return {"markdown": resp.text, "html": ""}
+            self._log_failure(jina_url, f"HTTP {resp.status_code}")
+            return {}
+        except Exception as e:
+            self._log_failure(jina_url, str(e))
+            return {}
+
     async def audit_website(self, url: str) -> Dict[str, Any]:
         """Audit a website for SEO/GEO readiness.
 
@@ -76,7 +96,14 @@ class SEOAuditor:
 
             resp = await self.http_client.post(api_url, headers=headers, json=payload)
             if resp.status_code == 429:
-                self._log_failure(url, "rate limited (429) after retries")
+                # Try Jina fallback
+                jina_result = await self._scrape_jina(url)
+                if jina_result and jina_result.get('markdown'):
+                    markdown = jina_result['markdown']
+                    html = jina_result.get('html', '')
+                    audit_result = self._evaluate_website(url, markdown, html)
+                    return audit_result
+                self._log_failure(url, "rate limited (429) after retries, Jina fallback failed")
                 audit_result["error"] = "rate_limited"
                 return audit_result
             resp.raise_for_status()

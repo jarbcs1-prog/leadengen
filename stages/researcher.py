@@ -162,6 +162,26 @@ class Researcher:
         """Log operational failures for later analysis."""
         logger.warning(f"{service} API failure: {url} — {error}")
 
+    async def _scrape_jina(self, url: str) -> Dict[str, Any]:
+        """Fallback scrape via Jina Reader API when Firecrawl is rate-limited."""
+        jina_config = self.config.get('jina', {})
+        api_key = jina_config.get('jina_api_key', '')
+        if not api_key or api_key == 'your_jina_api_key_here':
+            return {}
+
+        jina_url = f"https://r.jina.ai/{url}"
+        headers = {"Authorization": f"Bearer {api_key}"}
+
+        try:
+            resp = await self.http_client.get(jina_url, headers=headers)
+            if resp.status_code == 200:
+                return {"markdown": resp.text, "html": ""}
+            self._log_failure("Jina", jina_url, f"HTTP {resp.status_code}")
+            return {}
+        except Exception as e:
+            self._log_failure("Jina", jina_url, str(e))
+            return {}
+
     async def scrape_website(self, url: str) -> Dict[str, Any]:
         """Scrape website for audit data + contact info (full HTML) via HttpClient seam."""
         firecrawl_config = self.config.get('firecrawl', {})
@@ -181,8 +201,12 @@ class Researcher:
             await self._rate_limit()
             resp = await self.http_client.post(api_url, headers=headers, json=payload)
             if resp.status_code == 429:
-                self._log_failure("Firecrawl", url, "rate limited (429) after retries")
-                print(f"  [!] Website scrape failed for {url}: rate limited (429) after retries")
+                # Try Jina fallback
+                jina_result = await self._scrape_jina(url)
+                if jina_result:
+                    return jina_result
+                self._log_failure("Firecrawl", url, "rate limited (429) after retries, Jina fallback failed")
+                print(f"  [!] Website scrape failed for {url}: rate limited (429) after retries, Jina fallback failed")
                 return {}
             resp.raise_for_status()
             return resp.json().get('data', {})
@@ -227,8 +251,16 @@ class Researcher:
                         all_data["html"] += "\n\n" + html
                         found_any = True
                 elif resp.status_code == 429:
-                    self._log_failure("Firecrawl", contact_url, "rate limited (429) after retries")
-                    print(f"  [!] Rate limited on contact page: {contact_url}")
+                    # Try Jina fallback
+                    jina_result = await self._scrape_jina(contact_url)
+                    if jina_result and jina_result.get('markdown'):
+                        print(f"    [OK] Scraped contact page via Jina: {contact_url}")
+                        all_data["markdown"] += "\n\n" + jina_result['markdown']
+                        all_data["html"] += "\n\n" + jina_result.get('html', '')
+                        found_any = True
+                    else:
+                        self._log_failure("Firecrawl", contact_url, "rate limited (429) after retries, Jina fallback failed")
+                        print(f"  [!] Rate limited on contact page: {contact_url}, Jina fallback failed")
                 else:
                     self._log_failure("Firecrawl", contact_url, f"HTTP {resp.status_code}")
                     print(f"  [!] Failed to scrape {contact_url}: HTTP {resp.status_code}")
