@@ -14,6 +14,7 @@ from typing import List, Dict, Any, Optional
 from config_loader import load_config, get_model_name, get_ollama_config
 from stages.search import SearchManager
 from stages.address_resolver import AddressResolver, AddressResolverProtocol
+from stages.http_client import HttpxClient
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,9 @@ class Scout:
         # Address resolver for company discovery from address (injected seam)
         self.address_resolver = address_resolver or AddressResolver(config)
         
+        # HTTP client seam with 429 retry/backoff for Firecrawl calls
+        self.http_client = HttpxClient(timeout=self.firecrawl_config.get('timeout_seconds', 30))
+        
         # Rate limiting for Firecrawl API calls
         self._last_request_time = 0.0
         self._request_delay = self.firecrawl_config.get('request_delay_seconds', 1.0)
@@ -59,7 +63,7 @@ class Scout:
         logger.warning(f"{service} API failure: {url} — {error}")
 
     async def scrape_firecrawl(self, url: str) -> Dict[str, Any]:
-        """Scrape a single URL via Firecrawl."""
+        """Scrape a single URL via Firecrawl (with retry/backoff via HttpClient seam)."""
         api_url = f"{self.firecrawl_config['base_url']}/scrape"
         headers = {
             "Authorization": f"Bearer {self.firecrawl_config['api_key']}",
@@ -73,18 +77,13 @@ class Scout:
         
         try:
             await self._rate_limit()
-            async with httpx.AsyncClient(timeout=self.firecrawl_config['timeout_seconds']) as client:
-                resp = await client.post(api_url, headers=headers, json=payload)
-                resp.raise_for_status()
-                return resp.json().get('data', {})
-        except httpx.TimeoutException:
-            self._log_failure("Firecrawl", url, "timeout")
-            print(f"  [!] Scrape failed for {url}: timeout")
-            return {}
-        except httpx.HTTPStatusError as e:
-            self._log_failure("Firecrawl", url, f"HTTP {e.response.status_code}")
-            print(f"  [!] Scrape failed for {url}: HTTP {e.response.status_code}")
-            return {}
+            resp = await self.http_client.post(api_url, headers=headers, json=payload)
+            if resp.status_code == 429:
+                self._log_failure("Firecrawl", url, "rate limited (429) after retries")
+                print(f"  [!] Scrape failed for {url}: rate limited (429) after retries")
+                return {}
+            resp.raise_for_status()
+            return resp.json().get('data', {})
         except Exception as e:
             self._log_failure("Firecrawl", url, str(e))
             print(f"  [!] Scrape failed for {url}: {e}")

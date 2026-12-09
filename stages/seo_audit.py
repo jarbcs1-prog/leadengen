@@ -7,13 +7,13 @@ Google Maps embed, contact form, phone click tracking, page title, meta descript
 """
 
 import asyncio
-import httpx
 import re
 import logging
 import time
 from datetime import datetime
 from typing import Dict, List, Any, Optional
 from config_loader import load_config
+from stages.http_client import HttpxClient
 
 logger = logging.getLogger(__name__)
 
@@ -25,6 +25,8 @@ class SEOAuditor:
         self.config = config or load_config()
         self.seo_config = self.config.get('seo_audit', {})
         self.firecrawl_config = self.config.get('firecrawl', {})
+        # HTTP client seam with 429 retry/backoff for Firecrawl calls
+        self.http_client = HttpxClient(timeout=self.firecrawl_config.get('timeout_seconds', 60))
         self._last_request_time = 0.0
         self._request_delay = self.seo_config.get('request_delay_seconds', 1.0)
 
@@ -72,27 +74,19 @@ class SEOAuditor:
                 "onlyMainContent": False
             }
 
-            async with httpx.AsyncClient(timeout=firecrawl_config.get('timeout_seconds', 60)) as client:
-                resp = await client.post(api_url, headers=headers, json=payload)
-
-                if resp.status_code == 429:
-                    self._log_failure(url, "rate limited (429)")
-                    audit_result["error"] = "rate_limited"
-                    return audit_result
-                resp.raise_for_status()
-                data = resp.json().get('data', {})
+            resp = await self.http_client.post(api_url, headers=headers, json=payload)
+            if resp.status_code == 429:
+                self._log_failure(url, "rate limited (429) after retries")
+                audit_result["error"] = "rate_limited"
+                return audit_result
+            resp.raise_for_status()
+            data = resp.json().get('data', {})
 
             markdown = data.get('markdown', '') or ''
             html = data.get('html', '') or ''
 
             audit_result = self._evaluate_website(url, markdown, html)
 
-        except httpx.TimeoutException:
-            self._log_failure(url, "timeout")
-            audit_result["error"] = "timeout"
-        except httpx.HTTPStatusError as e:
-            self._log_failure(url, f"HTTP {e.response.status_code}")
-            audit_result["error"] = f"http_{e.response.status_code}"
         except Exception as e:
             self._log_failure(url, str(e))
             audit_result["error"] = str(e)

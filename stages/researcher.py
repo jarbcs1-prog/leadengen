@@ -4,7 +4,6 @@ Takes Scout signals, verifies businesses via Companies House, audits web presenc
 """
 import json
 import asyncio
-import httpx
 import re
 import logging
 import time
@@ -164,7 +163,7 @@ class Researcher:
         logger.warning(f"{service} API failure: {url} — {error}")
 
     async def scrape_website(self, url: str) -> Dict[str, Any]:
-        """Scrape website for audit data + contact info (full HTML)."""
+        """Scrape website for audit data + contact info (full HTML) via HttpClient seam."""
         firecrawl_config = self.config.get('firecrawl', {})
         api_url = f"{firecrawl_config['base_url']}/scrape"
         headers = {
@@ -180,25 +179,20 @@ class Researcher:
         
         try:
             await self._rate_limit()
-            async with httpx.AsyncClient(timeout=firecrawl_config['timeout_seconds']) as client:
-                resp = await client.post(api_url, headers=headers, json=payload)
-                resp.raise_for_status()
-                return resp.json().get('data', {})
-        except httpx.TimeoutException:
-            self._log_failure("Firecrawl", url, "timeout")
-            print(f"  [!] Website scrape failed for {url}: timeout")
-            return {}
-        except httpx.HTTPStatusError as e:
-            self._log_failure("Firecrawl", url, f"HTTP {e.response.status_code}")
-            print(f"  [!] Website scrape failed for {url}: HTTP {e.response.status_code}")
-            return {}
+            resp = await self.http_client.post(api_url, headers=headers, json=payload)
+            if resp.status_code == 429:
+                self._log_failure("Firecrawl", url, "rate limited (429) after retries")
+                print(f"  [!] Website scrape failed for {url}: rate limited (429) after retries")
+                return {}
+            resp.raise_for_status()
+            return resp.json().get('data', {})
         except Exception as e:
             self._log_failure("Firecrawl", url, str(e))
             print(f"  [!] Website scrape failed for {url}: {e}")
             return {}
     
     async def scrape_contact_page(self, base_url: str) -> Dict[str, Any]:
-        """Scrape ALL contact pages for additional contact info (tries multiple paths)."""
+        """Scrape ALL contact pages for additional contact info (tries multiple paths) via HttpClient seam."""
         contact_paths = [
             '/contact/', '/contact-us/', '/get-in-touch/', '/book-appointment/', '/appointments/',
             '/about/', '/team/', '/footer/', '/privacy/', '/about-us/', '/meet-the-team/'
@@ -222,31 +216,22 @@ class Researcher:
                     "formats": ["markdown", "html"],
                     "onlyMainContent": False
                 }
-                async with httpx.AsyncClient(timeout=firecrawl_config['timeout_seconds']) as client:
-                    resp = await client.post(api_url, headers=headers, json=payload)
-                    if resp.status_code == 200:
-                        data = resp.json().get('data', {})
-                        md = data.get('markdown', '')
-                        html = data.get('html', '')
-                        if md or html:
-                            print(f"    [OK] Scraped contact page: {contact_url}")
-                            all_data["markdown"] += "\n\n" + md
-                            all_data["html"] += "\n\n" + html
-                            found_any = True
-                    elif resp.status_code == 429:
-                        self._log_failure("Firecrawl", contact_url, "rate limited (429)")
-                        print(f"  [!] Rate limited on contact page: {contact_url}")
-                    else:
-                        self._log_failure("Firecrawl", contact_url, f"HTTP {resp.status_code}")
-                        print(f"  [!] Failed to scrape {contact_url}: HTTP {resp.status_code}")
-            except httpx.TimeoutException:
-                self._log_failure("Firecrawl", contact_url, "timeout")
-                print(f"  [!] Failed to scrape {contact_url}: timeout")
-                continue
-            except httpx.HTTPStatusError as e:
-                self._log_failure("Firecrawl", contact_url, f"HTTP {e.response.status_code}")
-                print(f"  [!] Failed to scrape {contact_url}: HTTP {e.response.status_code}")
-                continue
+                resp = await self.http_client.post(api_url, headers=headers, json=payload)
+                if resp.status_code == 200:
+                    data = resp.json().get('data', {})
+                    md = data.get('markdown', '')
+                    html = data.get('html', '')
+                    if md or html:
+                        print(f"    [OK] Scraped contact page: {contact_url}")
+                        all_data["markdown"] += "\n\n" + md
+                        all_data["html"] += "\n\n" + html
+                        found_any = True
+                elif resp.status_code == 429:
+                    self._log_failure("Firecrawl", contact_url, "rate limited (429) after retries")
+                    print(f"  [!] Rate limited on contact page: {contact_url}")
+                else:
+                    self._log_failure("Firecrawl", contact_url, f"HTTP {resp.status_code}")
+                    print(f"  [!] Failed to scrape {contact_url}: HTTP {resp.status_code}")
             except Exception as e:
                 self._log_failure("Firecrawl", contact_url, str(e))
                 print(f"  [!] Failed to scrape {contact_url}: {e}")
