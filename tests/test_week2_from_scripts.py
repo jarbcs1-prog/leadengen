@@ -13,8 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from stages.call_script import get_script_engine
-from stages.video_audit import VideoAuditGenerator, BusinessAuditData, CompetitorData
+from scripts.call_script import get_script_engine
+from scripts.video_audit import VideoAuditGenerator, BusinessAuditData, CompetitorData
 from scripts.followup_workflow import get_workflow
 from scripts.metrics_dashboard import get_dashboard
 
