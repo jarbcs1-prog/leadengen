@@ -1,0 +1,6 @@
+# PECR Suppression List — DO NOT CONTACT
+# Format: email,phone,company_name,date_added,reason
+# Example:
+# john@competitor.com,,Competitor Ltd,2026-01-15,competitor
+# ,02071234567,Sole Trader Plumbing,2026-02-01,sole_trader_no_consent
+# jane@unsubscribed.com,,Acme Corp,2026-03-10,opt_out_request

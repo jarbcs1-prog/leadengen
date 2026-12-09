@@ -1,0 +1,85 @@
+# Video Audit Script: {{ business_name }} - {{ city }}
+
+## 🎬 VIDEO AUDIT SCRIPT (2-3 minutes)
+
+### 🎯 OPENING (0:00-0:15)
+"Hi {{ contact_name }}, this is Alex from Raw Ideas. I analyzed {{ business_name }} in {{ city }} and compared it to the top 3 competitors for '{{ primary_service }} in {{ city }}'. Here's what I found..."
+
+---
+
+### 📊 QUICK SCORECARD (0:15-0:45)
+
+| Metric | {{ business_name }} | Competitor #1 | Competitor #2 | Competitor #3 |
+|--------|-------------------|---------------|---------------|---------------|
+| **GBP Rating** | {{ business.gbp_rating }}/5.0 | {{ comp1.gbp_rating }}/5.0 | {{ comp2.gbp_rating }}/5.0 | {{ comp3.gbp_rating }}/5.0 |
+| **Reviews** | {{ business.review_count }} | {{ comp1.review_count }} | {{ comp2.review_count }} | {{ comp3.review_count }} |
+| **Categories** | {{ business.categories|join(', ') }} | {{ comp1.categories|join(', ') }} | {{ comp2.categories|join(', ') }} | {{ comp3.categories|join(', ') }} |
+| **Photos** | {{ business.photo_count }} | {{ comp1.photo_count }} | {{ comp2.photo_count }} | {{ comp3.photo_count }} |
+| **Posts** | {{ 'Yes' if business.has_posts else 'No' }} | {{ 'Yes' if comp1.has_posts else 'No' }} | {{ 'Yes' if comp2.has_posts else 'No' }} | {{ 'Yes' if comp3.has_posts else 'No' }} |
+| **Completeness** | {{ business.gbp_completeness_score }}/100 | {{ comp1.gbp_completeness_score }}/100 | {{ comp2.gbp_completeness_score }}/100 | {{ comp3.gbp_completeness_score }}/100 |
+
+---
+
+### 🔍 TOP 3 GAPS FOUND (0:45-1:30)
+
+{% for i, gap in enumerate(missing_elements[:3], 1) %}
+**Gap #{{ i }}: {{ gap }}**
+- **Your profile:** {{ business_missing_details[i] }}
+- **Top competitors:** {{ competitor_comparison[i] }}
+- **Impact:** {{ impact[i] }}
+- **Fix:** {{ fix_suggestion[i] }}
+
+{% endfor %}
+
+---
+
+### 📈 COMPETITOR ANALYSIS (1:30-2:15)
+
+**Top Competitor: {{ comp1.name }}**
+- Rating: {{ comp1.gbp_rating }}/5.0 ({{ comp1.review_count }} reviews)
+- Advantage: {{ comp1_advantage }}
+- What they do better: {{ comp1_better }}
+
+**Runner-up: {{ comp2.name }}**
+- Rating: {{ comp2.gbp_rating }}/5.0 ({{ comp2.review_count }} reviews)
+- Advantage: {{ comp2_advantage }}
+
+**Third Place: {{ comp3.name }}**
+- Rating: {{ comp3.gbp_rating }}/5.0 ({{ comp3.review_count }} reviews)
+- Advantage: {{ comp3_advantage }}
+
+---
+
+### 🎯 RECOMMENDED ACTION PLAN (2:15-2:45)
+
+**Immediate (This Week):**
+1. {{ action_1 }}
+2. {{ action_2 }}
+3. {{ action_3 }}
+
+**This Month:**
+1. {{ action_4 }}
+2. {{ action_5 }}
+
+**Ongoing:**
+1. {{ action_6 }}
+3. Post weekly updates/photos
+4. Respond to all reviews within 24 hours
+
+---
+
+### 🎁 OUR OFFER (2:45-3:00)
+
+**Free 15-min GBP Optimization Check**
+- We'll audit your full profile
+- Show exact steps to beat top 3
+- Provide 30-day action plan
+
+**Limited Offer:** Book within 7 days → 10% off 3-month Local SEO (£2,000 → £1,800)
+
+**Next Step:** Reply to this email or call {{ phone }} to schedule your free 15-min audit.
+
+---
+
+### 📞 CLOSING
+"Thanks for watching, {{ contact_name }}. The video link is in the email — watch when convenient. Questions? Just reply to this email or call {{ phone }}. Thanks!"

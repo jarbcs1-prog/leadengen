@@ -1,0 +1,24 @@
+{
+  "researched_leads": [
+    {
+      "lead_id": "L001",
+      "from_signal_id": "S001",
+      "company_name": "string",
+      "company_type_note": "Ltd / LLP / clinic / agency / etc.",
+      "website": "string or null",
+      "address": "string or null",
+      "city": "string",
+      "contact_person": "string or null",
+      "public_email": "string or null",
+      "public_phone": "string or null",
+      "audit_findings": {
+        "complaint_tie_in": "how the public complaint connects to what we see",
+        "technical_and_site_notes": ["finding 1", "finding 2"],
+        "search_local_ai_notes": ["finding 1", "finding 2"],
+        "tracking_and_funnel_notes": ["finding 1", "finding 2"]
+      },
+      "top_immediate_pains": ["pain 1", "pain 2"],
+      "recommended_raw_ideas_offer": "specific service/audit hook"
+    }
+  ]
+}

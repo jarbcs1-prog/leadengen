@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Runtime artefacts (not source)
+outputs/
+leads/*/            # date-based lead export dirs
+search_cache.json
+pipeline.log
+address_resolver_cache.json
+tps_ctps_cache.json
+ab_tests.json
+metrics_dashboard.json
+test_*.json
+test_*_export.csv
+
+# OS
+.DS_Store
+Thumbs.db

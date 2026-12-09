@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture Review — Daily UK Lead Pipeline</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<style>
+  .badge { display:inline-block; padding:0.15rem 0.6rem; border-radius:999px; font-size:0.75rem; font-weight:600; }
+  .strong { background:#dcfce7; color:#166534; border:1px solid #86efac; }
+  .exploring { background:#fef3c7; color:#92400e; border:1px solid #fcd34d; }
+  .speculative { background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
+  .card { border:1px solid #e5e7eb; border-radius:0.75rem; overflow:hidden; transition:transform .15s, box-shadow .15s; }
+  .card:hover { transform:translateY(-2px); box-shadow:0 10px 25px -5px rgba(0,0,0,0.1); }
+  .card-head { padding:0.875rem 1rem; border-bottom:1px solid #e5e7eb; background:#f9fafb; }
+  .card-body { padding:1rem; }
+  .card-foot { padding:0.75rem 1rem; border-top:1px solid #e5e7eb; background:#f9fafb; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
+  .diagram-wrap { border:1px solid #e5e7eb; border-radius:0.5rem; background:#fbfcfd; padding:0.75rem; margin-top:0.75rem; min-height:150px; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; }
+  .side { border:1px dashed #cbd5e1; border-radius:0.5rem; padding:0.6rem; background:#fff; font-size:0.85rem; }
+  .side h4 { margin:0 0 0.4rem 0; font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; color:#64748b; }
+  .mermaid { margin:0.5rem 0; }
+  .warn { background:#fffbeb; border-left:4px solid #d97706; padding:0.75rem; margin:0.75rem 0; border-radius:0 0.375rem 0.375rem 0; font-size:0.9rem; }
+  .term { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.85em; background:#f3f4f6; padding:0.1rem 0.3rem; border-radius:0.2rem; }
+  .lead { font-size:1.05rem; color:#374151; }
+  h2 { border-bottom:2px solid #e5e7eb; padding-bottom:0.4rem; margin-top:1.5rem; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+<div class="max-w-6xl mx-auto p-6">
+  <header class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Architecture Review — Daily UK Lead Pipeline</h1>
+    <p class="text-gray-600 lead">F:\LeadEnGen &nbsp;•&nbsp; Generated from codebase scan (acquire-codebase-knowledge output)</p>
+  </header>
+
+  <section class="mb-8">
+    <h2 class="text-xl font-semibold mb-3">Purpose</h2>
+    <p class="lead mb-4">This report surfaces architectural friction in the Daily UK Lead Pipeline and proposes <em>deepening opportunities</em> — refactors that turn shallow modules into deep ones to improve testability and AI-navigability.</p>
+    <p class="text-sm text-gray-500 mb-4"><strong>Scope caveat:</strong> The repository has zero commits, so commit-history hot-spot analysis was unavailable. Candidates are drawn from static reading of all source files (stages/, scripts/, tests/, config/). No CONTEXT.md domain glossary or docs/adr/ ADRs exist in the repo, so no domain vocabulary or ADR conflicts could be checked.</p>
+
+    <h3 class="font-semibold mb-2">How to read</h3>
+    <ul class="list-disc list-inside text-sm text-gray-600 space-y-1 mb-4">
+      <li><strong>Shallow module:</strong> interface nearly as complex as implementation — little is hidden behind the seam.</li>
+      <li><strong>Deep module:</strong> powerful functionality hidden behind a simple interface.</li>
+      <li><strong>Seam:</strong> a boundary where one module meets another — a place to insert an adapter or test double.</li>
+      <li><strong>Locality:</strong> keeping related behavior together so understanding one concept doesn't require bouncing between modules.</li>
+      <li><strong>Leverage:</strong> how much future change becomes easier once the module is deepened.</li>
+      <li><strong>Deletion test:</strong> would deleting the module concentrate complexity (good deepening target) or just move it around?</li>
+    </ul>
+
+    <div class="bg-blue-50 border border-blue-200 rounded p-4 mb-6">
+      <p class="text-sm text-blue-800"><strong>Prerequisites missing:</strong> <code class="text-blue-900">CONTEXT.md</code>, <code class="text-blue-900">docs/adr/</code>, <code class="text-blue-900">HTML-REPORT.md</code>, and the <code class="text-blue-900">/codebase-design</code>, <code class="text-blue-900">/grilling</code>, <code class="text-blue-900">/domain-modeling</code> sub-skills are not available in this environment. This report is a best-effort candidate list only. Pick a candidate below and we'll run the grilling loop next.</p>
+    </div>
+  </section>
+
+  <h2 class="text-xl font-semibold mb-4">Candidates</h2>
+
+  <!-- Candidate 1 -->
+  <div class="card mb-6">
+    <div class="card-head flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-gray-900 text-lg">Candidate 1 — Collapse <code class="text-yellow-600">metrics_dashboard.py</code> duplicate methods &amp; fix sync/async misuse</h3>
+        <p class="text-sm text-gray-500">Files: <span class="term">scripts/metrics_dashboard.py</span></p>
+      </div>
+      <span class="badge strong">Strong</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-3"><strong>Problem (shallow + broken):</strong> <span class="term">DailyMetrics.record_call</span> is defined <em>twice</em> — once at line 105 (takes <span class="term">lead_id, company_name, ...</span>) and again at line 411 (takes <span class="term">lead_id, lead_name, city, vertical, ...</span>). The second definition silently shadows the first, leaving dead, unreachable code. Separately, <span class="term">_send_smtp</span> is declared <span class="term">async def</span> but calls blocking <span class="term">smtplib.SMTP</span> under <span class="term">async with</span> — <span class="term">smtplib</span> is synchronous and cannot be awaited; this will raise at runtime. Other methods (<span class="term">record_call_full</span>) declare <span class="term">async</span> but perform no <span class="term">await</span>, adding async noise without benefit.</p>
+      <p class="mb-3"><strong>Solution:</strong> Remove the duplicate <span class="term">record_call</span> (keep the richer signature), convert <span class="term">_send_smtp</span> and the async-no-await methods to plain sync functions, and gate any real async work behind a single seam.</p>
+      <div class="split">
+        <div class="side">
+          <h4>Before</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">async def _send_smtp(...):
+    async with smtplib.SMTP(...) as server:  # BLOCKS event loop
+        await server.starttls(...)
+        await server.login(...)  # smtplib is sync -> TypeError
+        await server.send_message(msg)</pre>
+        </div>
+        <div class="side">
+          <h4>After</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">def _send_smtp(...):
+    with smtplib.SMTP(...) as server:
+        server.starttls(...)
+        server.login(...)
+        server.send_message(msg)</pre>
+        </div>
+      </div>
+      <p class="mb-3 text-sm"><strong>Benefits:</strong> eliminates dead code (locality), removes a latent runtime crash, and makes the dashboard testable without an event loop (leverage). The deletion test concentrates complexity: one canonical <span class="term">record_call</span> instead of two diverging signatures.</p>
+    </div>
+    <div class="card-foot">
+      <span class="badge strong">Strong</span>
+      <span class="text-xs text-gray-500">~30 min fix</span>
+    </div>
+  </div>
+
+  <!-- Candidate 2 -->
+  <div class="card mb-6">
+    <div class="card-head flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-gray-900 text-lg">Candidate 2 — Extract <code class="text-yellow-600">CompanyResolution / AddressResolver</code> as a pure seam behind <code class="text-yellow-600">AddressResolver</code></h3>
+        <p class="text-sm text-gray-500">Files: <span class="term">stages/address_resolver.py</span>, <span class="term">stages/scout.py</span>, <span class="term">stages/researcher.py</span>, <span class="term">stages/competitor_analysis.py</span></p>
+      </div>
+      <span class="badge strong">Strong</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-3"><strong>Problem (leaky seam):</strong> <span class="term">AddressResolver</span> is instantiated directly inside Scout, Researcher, and CompetitorAnalysis constructors. Each stage calls <span class="term">resolve()</span> and reaches into <span class="term">CompanyResolution</span> fields (<span class="term">latitude</span>, <span class="term">website</span>, <span class="term">phone</span>) directly. There is no interface seam — you cannot test Scout's address enrichment without hitting the Google Maps API. The resolver mixes API orchestration (rate limiting, retries, caching) with data modeling (<span class="term">CompanyResolution</span> dataclass) in one shallow class.</p>
+      <p class="mb-3"><strong>Solution:</strong> Define a thin interface seam (protocol/abstract base) for address resolution; inject it into stages via constructor. Move the <span class="term">CompanyResolution</span> dataclass into its own module so stages depend on data, not implementation. Cache and rate-limiting become adapter concerns behind the seam.</p>
+      <div class="split">
+        <div class="side">
+          <h4>Before</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">class Scout:
+    def __init__(self, config):
+        self.address_resolver = AddressResolver(config)  # concrete, no seam
+    async def _enrich_signals_with_addresses(...):
+        resolution = await self.address_resolver.resolve(address)  # direct call
+        signal['website_resolved'] = resolution.website  # reaches into impl</pre>
+        </div>
+        <div class="side">
+          <h4>After</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">class Scout:
+    def __init__(self, address_resolver: AddressResolverProtocol):
+        self.address_resolver = address_resolver  # injected seam
+# stages depend on protocol + dataclass, not Google Maps impl</pre>
+        </div>
+      </div>
+      <p class="mb-3 text-sm"><strong>Benefits:</strong> creates a real seam (one adapter = hypothetical, two = real — Scout + Researcher are two consumers), enables unit testing of enrichment logic with a fake resolver, and improves locality by isolating API concerns behind the seam.</p>
+    </div>
+    <div class="card-foot">
+      <span class="badge strong">Strong</span>
+      <span class="text-xs text-gray-500">2–4 hours</span>
+    </div>
+  </div>
+
+  <!-- Candidate 3 -->
+  <div class="card mb-6">
+    <div class="card-head flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-gray-900 text-lg">Candidate 3 — Fix <code class="text-yellow-600">asyncio.run</code> nesting in <code class="text-yellow-600">tps_ctps.py filter_leads</code></h3>
+        <p class="text-sm text-gray-500">Files: <span class="term">stages/tps_ctps.py</span></p>
+      </div>
+      <span class="badge strong">Strong</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-3"><strong>Problem (correctness):</strong> <span class="term">TPSCTPSService.filter_leads()</span> calls <span class="term">asyncio.run(self.check_bulk(phones))</span> (line 221). <span class="term">filter_leads</span> is itself called from Researcher's <span class="term">run()</span>, which is <span class="term">async</span> and already running inside an event loop (<span class="term">asyncio.run(run_pipeline(...))</span> in <span class="term">pipeline.py</span>). Calling <span class="term">asyncio.run</span> inside a running loop raises <span class="term">RuntimeError: asyncio.run() cannot be called from a running event loop</span> — so TPS/CTPS screening is broken in the real pipeline.</p>
+      <p class="mb-3"><strong>Solution:</strong> Make <span class="term">filter_leads</span> <span class="term">async</span> and <span class="term">await check_bulk</span> directly, or run the bulk check through the existing loop. Add a small seam so TPS/CTPS can be injected/mocked in Researcher.</p>
+      <div class="split">
+        <div class="side">
+          <h4>Before</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">def filter_leads(self, leads):  # sync
+    results = asyncio.run(self.check_bulk(phones))  # CRASHES inside event loop</pre>
+        </div>
+        <div class="side">
+          <h4>After</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">async def filter_leads(self, leads):  # async seam
+    results = await self.check_bulk(phones)  # await on existing loop</pre>
+        </div>
+      </div>
+      <p class="mb-3 text-sm"><strong>Benefits:</strong> fixes a latent crash, removes async/sync impedance mismatch, and makes TPS/CTPS mockable (testability through the seam).</p>
+    </div>
+    <div class="card-foot">
+      <span class="badge strong">Strong</span>
+      <span class="text-xs text-gray-500">~1 hour</span>
+    </div>
+  </div>
+
+  <!-- Candidate 4 -->
+  <div class="card mb-6">
+    <div class="card-head flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-gray-900 text-lg">Candidate 4 — Split monolithic <code class="text-yellow-600">researcher.py</code> (822 lines) into deep stage modules</h3>
+        <p class="text-sm text-gray-500">Files: <span class="term">stages/researcher.py</span></p>
+      </div>
+      <span class="badge exploring">Worth exploring</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-3"><strong>Problem (shallow, low locality):</strong> <span class="term">Researcher</span> (822 lines) does Companies House search/details/officers, website discovery, Firecrawl scraping of main + 9 contact pages, contact-info extraction (regex over HTML/markdown), technical/search/tracking audits, TPS/CTPS + exclusion-list checks, and processed-leads registry persistence — all in one class. Understanding "how is a lead enriched?" requires bouncing between ~10 methods that each reach into different concerns. No interface seam means you cannot test enrichment without live Companies House / Firecrawl / Google Maps.</p>
+      <p class="mb-3"><strong>Solution:</strong> Split into deep modules behind seams: <span class="term">CompanyHouseClient</span> (CH API), <span class="term">WebsiteDiscoverer</span> (search+filter), <span class="term">ContactExtractor</span> (pure regex over text), <span class="term">WebsiteAuditor</span> (existing <span class="term">seo_audit.py</span> logic), <span class="term">LeadEnricher</span> (orchestrates the above). Each has a simple interface; <span class="term">Researcher.run</span> becomes a thin coordinator.</p>
+      <div class="split">
+        <div class="side">
+          <h4>Before</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">class Researcher:  # 822 lines, everything
+    async def enrich_lead(self, signal):  # 250+ lines
+        ...search_companies_house...
+        ...discover_website...
+        ...scrape_website + scrape_contact_page...
+        ...find_contact_info regex...
+        ...check_technical_health...
+        ...tps_ctps...
+        ...exclusion_list...
+        ..._mark_lead_processed...</pre>
+        </div>
+        <div class="side">
+          <h4>After</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">class LeadEnricher:
+    def __init__(self, ch, discoverer, extractor, auditor, tps, exclusion):
+        ...
+    async def enrich_lead(self, signal):  # thin orchestrator, ~40 lines
+        company = await self.ch.search(...)
+        website = await self.discoverer.find(company, city)
+        contact = await self.extractor.extract(website)
+        audit = await self.auditor.audit(website)
+        ...</pre>
+        </div>
+      </div>
+      <p class="mb-3 text-sm"><strong>Benefits:</strong> deep modules hide implementation behind simple interfaces; pure <span class="term">ContactExtractor</span> is trivially unit-testable; locality improves (audit logic near <span class="term">seo_audit.py</span>, CH logic near Companies House). Deletion test: deleting <span class="term">LeadEnricher</span> concentrates orchestration complexity in one place rather than spreading it across 822 lines.</p>
+    </div>
+    <div class="card-foot">
+      <span class="badge exploring">Worth exploring</span>
+      <span class="text-xs text-gray-500">4–8 hours</span>
+    </div>
+  </div>
+
+  <!-- Candidate 5 -->
+  <div class="card mb-6">
+    <div class="card-head flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-gray-900 text-lg">Candidate 5 — Unify duplicated lead-dedup / processed-registry logic</h3>
+        <p class="text-sm text-gray-500">Files: <span class="term">stages/researcher.py</span>, <span class="term">stages/coordinator.py</span></p>
+      </div>
+      <span class="badge strong">Strong</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-3"><strong>Problem (duplication across seams):</strong> <span class="term">Researcher._is_lead_processed</span> / <span class="term">_mark_lead_processed</span> and <span class="term">Coordinator._is_lead_processed</span> / <span class="term">_mark_lead_processed</span> are near-identical (~30 lines each), both reading/writing <span class="term">leads/processed_leads.json</span> with the same company-number / website / phone matching. The dedup threshold matching also appears in <span class="term">Coordinator.deduplicate_leads</span> and conceptually in <span class="term">Profiler</span>. This is scattered, not concentrated — changing the matching rule requires editing multiple modules.</p>
+      <p class="mb-3"><strong>Solution:</strong> Extract a single <span class="term">LeadRegistry</span> module (load/save/mark/is_processed) and a <span class="term">Deduplicator</span> (company_number → website → fuzzy name) as injectable seams. Both Researcher and Coordinator depend on them.</p>
+      <div class="split">
+        <div class="side">
+          <h4>Before</h4>
+          <pre class="text-xs text-gray-700 overflow-auto"># researcher.py & coordinator.py each contain:
+def _is_lead_processed(self, company_number="", website="", phone=""):
+    processed = self._load_processed_leads()  # duplicated file I/O
+    ...matching logic duplicated...</pre>
+        </div>
+        <div class="side">
+          <h4>After</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">class LeadRegistry:  # single seam
+    def is_processed(self, lead) -> bool: ...
+    def mark_processed(self, lead): ...
+class Deduplicator:  # single seam
+    def dedup(self, leads) -> list: ...</pre>
+        </div>
+      </div>
+      <p class="mb-3 text-sm"><strong>Benefits:</strong> one seam to change matching rules (leverage), both consumers become testable with a fake registry, and locality concentrates dedup logic where it belongs.</p>
+    </div>
+    <div class="card-foot">
+      <span class="badge strong">Strong</span>
+      <span class="text-xs text-gray-500">2–3 hours</span>
+    </div>
+  </div>
+
+  <!-- Candidate 6 -->
+  <div class="card mb-6">
+    <div class="card-head flex justify-between items-start">
+      <div>
+        <h3 class="font-bold text-gray-900 text-lg">Candidate 6 — Introduce an HTTP client seam behind Firecrawl / search / Companies House calls</h3>
+        <p class="text-sm text-gray-500">Files: <span class="term">stages/scout.py</span>, <span class="term">stages/researcher.py</span>, <span class="term">stages/search.py</span>, <span class="term">stages/address_resolver.py</span>, <span class="term">stages/seo_audit.py</span></p>
+      </div>
+      <span class="badge speculative">Speculative</span>
+    </div>
+    <div class="card-body">
+      <p class="mb-3"><strong>Problem (no seam, untestable):</strong> Every stage constructs <span class="term">httpx.AsyncClient</span> inline and hits Firecrawl, Brave, Companies House, Google Maps directly. There is no HTTP-client seam, so no stage can be unit-tested without live network. Rate-limit / retry / backoff logic is duplicated per-client (Firecrawl has no 429 retry; Brave does).</p>
+      <p class="mb-3"><strong>Solution:</strong> Introduce a thin <span class="term">HttpClient</span> seam (protocol) wrapping retry/backoff/timeout, injected into each API caller. Firecrawl gets 429 retry parity with Brave. Stages depend on the seam, not <span class="term">httpx</span> directly.</p>
+      <div class="split">
+        <div class="side">
+          <h4>Before</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">async with httpx.AsyncClient(timeout=...) as client:  # inline, per call
+    resp = await client.post(api_url, ...)  # no retry, no seam
+    ...repeated in scout, researcher, address_resolver, seo_audit...</pre>
+        </div>
+        <div class="side">
+          <h4>After</h4>
+          <pre class="text-xs text-gray-700 overflow-auto">class FirecrawlClient:
+    def __init__(self, http: HttpClientProtocol): ...  # injected seam
+    async def scrape(self, url):  # retry + backoff inside
+        return await self.http.retry(...)</pre>
+        </div>
+      </div>
+      <p class="mb-3 text-sm"><strong>Benefits:</strong> all API callers become unit-testable with a fake HTTP client (testability), retry/backoff concentrates in one seam (locality), Firecrawl 429 handling matches Brave (correctness). Deletion test: deleting the seam spreads HTTP concerns back into every caller.</p>
+    </div>
+    <div class="card-foot">
+      <span class="badge speculative">Speculative</span>
+      <span class="text-xs text-gray-500">4–6 hours</span>
+    </div>
+  </div>
+
+  <h2 class="text-xl font-semibold mt-10 mb-4">Top recommendation</h2>
+  <div class="bg-white border border-gray-200 rounded p-6">
+    <p class="font-bold text-gray-900 mb-2">Tackle <strong>Candidate 2 + Candidate 3</strong> first.</p>
+    <p class="text-gray-700 mb-4">They are the highest-leverage, lowest-risk changes: Candidate 3 (<span class="term">tps_ctps.py</span> <span class="term">asyncio.run</span> nesting) is a <em>latent crash</em> in the live pipeline — TPS/CTPS screening cannot work as-is — and it's a ~1 hour fix. Candidate 2 (<span class="term">AddressResolver</span> seam) unlocks testability for Scout and Researcher, the two stages that consume it, and is the cleanest example of "one adapter = hypothetical, two = real" since both Scout and Researcher are consumers.</p>
+    <p class="text-sm text-gray-500">Once these are done, Candidate 5 (dedup unification) and Candidate 4 (researcher split) naturally follow, since they share the same pattern of concentrated, duplicated logic.</p>
+  </div>
+
+  <p class="mt-8 text-sm text-gray-500">End of report. Which candidate would you like to explore? We can run the grilling loop on it next.</p>
+</div>
+</body>
+</html>

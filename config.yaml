@@ -1,0 +1,285 @@
+# Pipeline Configuration
+# Reads secrets from .env file (copy .env.template to .env and fill in)
+
+pipeline:
+  target_leads: 100
+  market: "United Kingdom"
+  run_date: "2026-12-08"  # overridden by CLI arg or today's date
+
+ollama:
+  base_url: "http://localhost:11434"
+  models:
+    scout: "qwen2.5-coder:14b"
+    researcher: "qwen3.5:4b"
+    profiler: "deepseek-r1:7b"
+    coordinator: "qwen2.5:7b"
+  timeout_seconds: 120
+  temperature: 0.1  # low for structured output
+
+firecrawl:
+  api_key: "${FIRECRAWL_API_KEY}"
+  base_url: "https://api.firecrawl.dev/v1"
+  timeout_seconds: 60
+  request_delay_seconds: 1.0
+  max_concurrent: 1
+  search_params:
+    limit: 10
+    scrape_options:
+      formats: ["markdown", "html"]
+      only_main_content: true
+
+companies_house:
+  api_key: "${COMPANIES_HOUSE_API_KEY}"
+  base_url: "https://api.company-information.service.gov.uk"
+  timeout_seconds: 30
+
+serpapi:
+  api_key: "${SERPAPI_API_KEY}"
+  base_url: "https://serpapi.com/search"
+  timeout_seconds: 30
+
+brave:
+  api_key: "${BRAVE_SEARCH_API_KEY}"
+  base_url: "https://api.search.brave.com/res/v1/web/search"
+  timeout_seconds: 30
+  free_tier_limit: 2000  # queries/month
+
+duckduckgo:
+  base_url: "https://html.duckduckgo.com/html/"
+  timeout_seconds: 30
+  # No API key needed - HTML scraping fallback
+
+# Google Maps Places API (for address resolution and place details)
+google_maps:
+  api_key: "${GOOGLE_MAPS_API_KEY}"
+  base_url: "https://maps.googleapis.com/maps/api/place"
+  text_search_url: "https://maps.googleapis.com/maps/api/place/textsearch/json"
+  details_url: "https://maps.googleapis.com/maps/api/place/details/json"
+  geocode_url: "https://maps.googleapis.com/maps/api/geocode/json"
+  timeout_seconds: 30
+  max_concurrent: 1
+  min_request_interval: 0.5  # seconds between requests
+  max_retries: 3
+  cache_ttl_hours: 24
+  cache_file: "address_resolver_cache.json"
+  max_concurrent: 1
+  min_request_interval: 0.5
+  max_retries: 3
+  backoff_base: 2.0
+
+address_resolver:
+  enabled: true
+  cache_ttl_hours: 24
+  cache_file: "address_resolver_cache.json"
+  max_cache_entries: 1000
+  min_confidence: 0.6
+  cache_file: "address_resolver_cache.json"
+
+logging:
+  log_file: "pipeline.log"
+  log_level: "INFO"
+
+cache_cleanup:
+  enabled: true
+  interval_seconds: 3600  # 1 hour
+  max_cache_entries: 1000
+  cache_ttl_seconds: 86400  # 24 hours
+
+competitor_analysis:
+  search_radius_miles: 10
+
+search_queries:
+  # Scout stage search queries - 5 signal categories with UK-wide coverage
+  signal_categories:
+    # 1. Explicit Dissatisfaction - complaints about agencies, freelancers, providers
+    explicit_dissatisfaction:
+      - "site:trustpilot.com \"agency\" OR \"freelancer\" OR \"web developer\" OR \"marketing agency\" UK \"terrible\" OR \"scam\" OR \"rip off\" OR \"ghosted\" OR \"never delivered\" OR \"poor communication\" OR \"never replied\""
+      - "site:trustpilot.com \"freelancer\" OR \"contractor\" OR \"web developer\" UK \"ghosted\" OR \"disappeared\" OR \"never delivered\" OR \"unprofessional\""
+      - "site:reddit.com/r/UKBusiness OR r/smallbusiness OR r/freelance UK \"agency\" OR \"freelancer\" \"ghosted\" OR \"scam\" OR \"rip off\" OR \"never delivered\""
+      - "site:trustpilot.com \"agency\" UK \"poor communication\" OR \"ignored emails\" OR \"never returned calls\" OR \"unresponsive\""
+      - "site:trustpilot.com \"freelancer\" OR \"web developer\" \"never delivered\" OR \"disappeared\" OR \"ghosted\" UK"
+
+    # 2. Performance Problems - tracking, ads, SEO, technical issues
+    performance_problems:
+      - "site:trustpilot.com \"GA4\" OR \"Google Analytics 4\" OR \"conversion tracking\" UK \"broken\" OR \"not working\" OR \"not tracking\" OR \"missing conversions\""
+      - "site:trustpilot.com \"Google Ads\" OR \"Google AdWords\" UK \"wasted budget\" OR \"high cost per lead\" OR \"no conversions\" OR \"high CPL\" OR \"wasted spend\""
+      - "site:trustpilot.com \"Facebook Ads\" OR \"Meta Ads\" UK \"not converting\" OR \"wasted budget\" OR \"high cost per lead\""
+      - "site:trustpilot.com \"SEO\" OR \"local SEO\" UK \"not working\" OR \"rankings dropped\" OR \"no traffic\" OR \"penalty\""
+      - "site:trustpilot.com \"contact form\" OR \"booking form\" OR \"booking system\" UK \"broken\" OR \"not working\" OR \"not submitting\""
+      - "site:trustpilot.com \"website\" OR \"website speed\" OR \"slow loading\" UK \"slow\" OR \"down\" OR \"crashing\""
+
+    # 3. Unmet Demand - businesses actively seeking help
+    unmet_demand:
+      - "site:reddit.com/r/UKBusiness OR r/smallbusiness OR r/freelance UK \"recommend\" OR \"looking for\" OR \"need\" \"web developer\" OR \"SEO agency\" OR \"PPC agency\" OR \"marketing agency\" OR \"Google Ads expert\""
+      - "site:reddit.com/r/UKBusiness OR r/smallbusiness UK \"recommend\" OR \"need\" \"local SEO\" OR \"Google Ads\" OR \"Facebook Ads\" OR \"server-side tracking\""
+      - "site:linkedin.com/posts UK \"looking for\" OR \"need\" \"web developer\" OR \"SEO\" OR \"PPC\" OR \"Google Ads\""
+      - "site:trustpilot.com \"recommend\" OR \"looking for\" \"web developer\" OR \"SEO agency\" OR \"marketing agency\" UK"
+
+    # 4. Competitive Displacement - looking to replace current provider
+    competitive_displacement:
+      - "site:trustpilot.com \"switch\" OR \"replace\" OR \"change\" OR \"fire\" UK \"agency\" OR \"web developer\" OR \"SEO\" OR \"marketing\" OR \"PPC\""
+      - "site:trustpilot.com \"switch agency\" OR \"replace agency\" OR \"change agency\" UK \"unhappy\" OR \"dissatisfied\" OR \"poor results\""
+      - "site:trustpilot.com \"new web developer\" OR \"new SEO\" OR \"new marketing\" UK \"replace\" OR \"switch\""
+
+    # 5. Growth Friction - expanding businesses with digital acquisition struggles
+    growth_friction:
+      - "site:trustpilot.com \"new location\" OR \"new office\" OR \"new clinic\" OR \"new practice\" OR \"expanding\" UK \"marketing\" OR \"SEO\" OR \"local SEO\""
+      - "site:trustpilot.com \"new location\" OR \"expanding\" UK \"local SEO\" OR \"Google Maps\" OR \"Google Business Profile\""
+      - "site:trustpilot.com \"franchise\" OR \"multi-location\" OR \"multi-site\" UK \"marketing\" OR \"SEO\" OR \"Google Ads\""
+
+  verticals:
+    - healthcare_clinic
+    - dental_practice
+    - aesthetics_medspa
+    - legal_solicitors
+    - accountants_tax
+    - trades_construction
+    - home_services
+    - ecommerce_retail
+    - hospitality_restaurant
+    - real_estate_lettings
+
+  # Trade sub-verticals for targeted outreach
+  trade_subverticals:
+    - plumbing
+    - electrical
+    - roofing
+    - heating_engineering
+    - plumbing_heating
+    - roofing_guttering
+    - electrical_testing
+    - gas_engineering
+
+cities:
+  # England
+  - London
+  - Manchester
+  - Birmingham
+  - Leeds
+  - Liverpool
+  - Bristol
+  - Sheffield
+  - Newcastle
+  - Nottingham
+  - Leicester
+  - Southampton
+  - Portsmouth
+  - Brighton
+  - Plymouth
+  - Reading
+  - Luton
+  - Milton Keynes
+  # Scotland
+  - Glasgow
+  - Edinburgh
+  - Aberdeen
+  - Dundee
+  - Inverness
+  # Wales
+  - Cardiff
+  - Swansea
+  - Newport
+  # Northern Ireland
+  - Belfast
+  - Derry
+
+scout:
+  max_signals_per_query: 5
+  min_complaint_relevance_score: 0.6  # 0-1, LLM judged
+  output_dir: "outputs"
+
+# Lead filtering & compliance
+lead_filters:
+  min_reviews: 5
+  max_reviews: null
+  min_profile_completeness: 0
+  max_profile_completeness: 60  # percentage, skip profiles > 60% complete
+  min_review_count: 5
+  require_reviews: true
+
+# TPS/CTPS compliance
+tps_ctps:
+  enabled: true
+  api_endpoint: "https://api.tps.org.uk/v1/check"  
+  api_key: "${TPS_API_KEY}"  # placeholder - replace with actual API
+  bulk_check_batch_size: 1000
+  cache_ttl_hours: 24
+  skip_on_api_failure: true  # fail-open to avoid blocking pipeline
+
+# Exclusion list (do-not-call)
+exclusion_list:
+  enabled: true
+  file_path: "exclusion_list.csv"
+  auto_add_on_request: true
+  export_on_shutdown: true
+
+researcher:
+  audit_checks:
+    technical:
+      - "HTTPS valid"
+      - "Mobile usability"
+      - "Page speed (Core Web Vitals)"
+      - "Contact form functional"
+      - "No console errors"
+      - "Schema.org markup present"
+    search_local:
+      - "GBP claimed & verified"
+      - "NAP consistency"
+      - "Review count & recency"
+      - "Local pack visibility"
+      - "AI/GEO readiness (structured data)"
+    tracking_funnel:
+      - "GA4 / GTM present"
+      - "Enhanced conversions"
+      - "Server-side tagging"
+      - "Form submission events"
+      - "Phone click tracking"
+  max_leads_to_research: 15
+  output_dir: "outputs"
+
+profiler:
+  priority_tiers:
+    A_HOT_FAST_CLOSE: "Clear pain, high value, contactable, decision-maker visible"
+    B_WARM_NURTURE: "Pain visible but contact gap or lower urgency"
+    C_LOW_FIT_SKIP: "No clear pain, sole trader w/o consent or unrelated"
+  service_tags:
+    - server_side_tracking
+    - ppc_google_ads
+    - local_seo_gbp
+    - geo_aeo
+    - technical_seo_web_dev
+  vertical_tags:
+    - healthcare_clinic
+    - dental_practice
+    - aesthetics_medspa
+    - legal_solicitors
+    - accountants_tax
+    - trades_construction
+    - home_services
+    - ecommerce_retail
+    - hospitality_restaurant
+    - real_estate_lettings
+  outreach_channels:
+    - phone_first
+    - email_first
+    - multi_channel
+  output_dir: "outputs"
+
+coordinator:
+  dedup_threshold: 0.85  # fuzzy match score
+  min_tier_a_for_brief: 3
+  output_dir: "outputs"
+  brief_template: "brief_template.md"
+
+compliance:
+  pecr_mode: true
+  suppression_list: "suppression_list.csv"
+  allowed_company_types:
+    - "ltd"
+    - "limited"
+    - "llp"
+    - "plc"
+    - "clinic"
+    - "practice"
+  require_public_contact: true
+  opt_out_text: "If this isn't relevant, just reply 'remove' and I'll take you off my list."

@@ -1,0 +1,15 @@
+{
+  "run_date": "YYYY-MM-DD",
+  "market": "United Kingdom",
+  "signals": [
+    {
+      "signal_id": "S001",
+      "business_name_mentioned": "string or null",
+      "city_or_area": "string",
+      "vertical": "string",
+      "source_url": "string",
+      "complaint_or_friction_summary": "concise factual summary",
+      "likely_service_angles": ["server_side_tracking", "ppc_google_ads", "local_seo_gbp", "geo_aeo", "technical_seo_web_dev"]
+    }
+  ]
+}

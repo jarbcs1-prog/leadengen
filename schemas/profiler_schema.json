@@ -1,0 +1,21 @@
+{
+  "profiled_leads": [
+    {
+      "index_key": "UK-LON-CLN-001",
+      "lead_id": "L001",
+      "labels": {
+        "priority_tier": "A_HOT_FAST_CLOSE",
+        "primary_service_tag": "local_seo_gbp",
+        "vertical_tag": "healthcare_clinic",
+        "outreach_channel_primary": "phone_first"
+      },
+      "quick_close_thesis": "string",
+      "outreach_kit": {
+        "cold_call_opener": "string",
+        "email_subject": "string",
+        "email_body": "string",
+        "objection_counter": "string"
+      }
+    }
+  ]
+}
